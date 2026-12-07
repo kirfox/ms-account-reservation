@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-client
+      author: developer
+      changes:
+        - createTable:
+            tableName: client
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: full_name
+                  type: varchar(50)
+              - column:
+                  name: citizenship
+                  type: varchar(30)
+              - column:
+                  name: client_type
+                  type: varchar(30)
+              - column:
+                  name: document_number
+                  type: varchar(30)
+              - column:
+                  name: document_series
+                  type: varchar(30)
+              - column:
+                  name: document_type
+                  type: varchar(30)
+              - column:
+                  name: mdm_code
+                  type: bigint

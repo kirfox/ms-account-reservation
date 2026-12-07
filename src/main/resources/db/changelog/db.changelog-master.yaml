@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-create-account-status.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-client.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-create-account.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/004-insert-account-statuses.yaml
+      relativeToChangelogFile: true

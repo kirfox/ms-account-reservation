@@ -1,4 +1,4 @@
-package com.exemple.msaccountreservation;
+package com.example.msaccountreservation;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
