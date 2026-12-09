@@ -1,9 +1,11 @@
 package com.example.msaccountreservation.repository;
 
-import com.example.msaccountreservation.entity.Account;
+import com.example.msaccountreservation.entity.AccountEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
-public interface AccountRepository extends JpaRepository<Account, UUID> {
+@Repository
+public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
 }
