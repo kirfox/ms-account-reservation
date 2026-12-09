@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - include:
+      file: ddl/2026/0912-create_tables.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: dml/2026/0912-insert_account_statuses.yaml
+      relativeToChangelogFile: true

@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-account-status
+      author: developer
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE account_status (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(50) NOT NULL UNIQUE,
+                description VARCHAR(255)
+              );
+  - changeSet:
+      id: create-client
+      author: developer
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE client (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                full_name VARCHAR(50),
+                citizenship VARCHAR(50),
+                client_type VARCHAR(30),
+                document_number VARCHAR(30),
+                document_series VARCHAR(30),
+                document_type VARCHAR(30),
+                mdm_code BIGINT
+              );
+  - changeSet:
+      id: create-account
+      author: developer
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE account (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                status_id INTEGER,
+                client_id UUID,
+                account_type VARCHAR(50),
+                currency_code VARCHAR(30),
+                CONSTRAINT fk_account_status 
+                  FOREIGN KEY (status_id) REFERENCES account_status(id),
+                CONSTRAINT fk_account_client
+                  FOREIGN KEY (client_id) REFERENCES client(id)
+              );
