@@ -8,3 +8,17 @@ spring:
     driver-class-name: ${DATABASE_DRIVER:org.postgresql.Driver}
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: 8080
+
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    shutdown:
+      access: none
