@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-client-status-and-timestamps
+      author: developer
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE client
+                ADD COLUMN status VARCHAR(30),
+                ADD COLUMN created_at TIMESTAMP WITH TIME ZONE,
+                ADD COLUMN updated_at TIMESTAMP WITH TIME ZONE;
+              
