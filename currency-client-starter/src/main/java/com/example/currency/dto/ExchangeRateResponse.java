@@ -1,17 +1,24 @@
 package com.example.currency.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 
-@Getter
-@Setter
+@Data
 public class ExchangeRateResponse {
+
+    @JsonProperty("amount")
     private BigDecimal amount;
+
+    @JsonProperty("base")
     private String base;
+
+    @JsonProperty("date")
     private LocalDate date;
+
+    @JsonProperty("rates")
     private Map<String, BigDecimal> rates;
 }

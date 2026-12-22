@@ -1,11 +1,15 @@
 package com.example.currency;
 
 import com.example.currency.dto.ExchangeRateResponse;
+import com.example.currency.exception.CurrencyServiceException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 
-public class CurrencyServiceImpl implements CurrencyService{
+public class CurrencyServiceImpl implements CurrencyService {
+
+    private static final String EXCHANGE_RATE_URL = "%s/latest?from=%s&to=%s";
 
     private final RestTemplate restTemplate;
     private final CurrencyClientProperties currencyClientProperties;
@@ -17,10 +21,25 @@ public class CurrencyServiceImpl implements CurrencyService{
 
     @Override
     public BigDecimal getExchangeRate(String fromCurrency, String toCurrency) {
+        String requestUrl = EXCHANGE_RATE_URL.formatted(
+                currencyClientProperties.getBaseUrl(),
+                fromCurrency,
+                toCurrency
+        );
 
-        String url = currencyClientProperties.getBaseUrl();
-        String requestUrl = url + "/latest?from=" + fromCurrency + "&to=" + toCurrency;
-        ExchangeRateResponse response = restTemplate.getForObject(requestUrl, ExchangeRateResponse.class);
-        return response.getRates().get(toCurrency);
+        try {
+            ExchangeRateResponse response = restTemplate.getForObject(
+                    requestUrl,
+                    ExchangeRateResponse.class);
+            if (response == null
+                    || response.getRates() == null
+                    || !response.getRates().containsKey(toCurrency)) {
+                throw new CurrencyServiceException("Exchange rate not found for currency: " + toCurrency);
+            }
+
+            return response.getRates().get(toCurrency);
+        } catch (RestClientException e) {
+            throw new CurrencyServiceException("Failed to get exchange rate from external API", e);
+        }
     }
 }

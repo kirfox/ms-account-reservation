@@ -15,5 +15,4 @@ public class CurrencyAutoConfiguration {
     CurrencyService CurrencyService(RestTemplate restTemplate, CurrencyClientProperties properties) {
         return new CurrencyServiceImpl(restTemplate, properties);
     }
-
 }
