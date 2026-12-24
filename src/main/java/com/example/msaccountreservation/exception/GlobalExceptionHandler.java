@@ -1,5 +1,6 @@
 package com.example.msaccountreservation.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.openapitools.model.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,12 +10,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ClientAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleClientAlreadyExists(
             ClientAlreadyExistsException e){
+        log.warn("handleClientAlreadyExists: {}", e.getMessage());
 
         ErrorResponse errorResponse = new ErrorResponse()
                 .errorCode(ErrorResponse.ErrorCodeEnum.CLIENT_ALREADY_EXISTS)
@@ -29,7 +32,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
             MethodArgumentNotValidException e) {
-
+        log.warn("handleValidationException: {}", e.getMessage());
         String description = e.getBindingResult()
                 .getFieldErrors()
                 .stream()
@@ -48,6 +51,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ClientNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleClientNotFound(ClientNotFoundException e) {
+        log.warn("handleClientNotFound: {}", e.getMessage());
         ErrorResponse errorResponse = new ErrorResponse()
                 .errorCode(ErrorResponse.ErrorCodeEnum.CLIENT_NOT_FOUND)
                 .errorDescription(e.getMessage())
@@ -60,6 +64,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ClientHasActiveAccountsException.class)
     public ResponseEntity<ErrorResponse> handleClientHasActiveAccounts(ClientHasActiveAccountsException e) {
+        log.warn("handleClientHasActiveAccounts: {}", e.getMessage());
         ErrorResponse errorResponse = new ErrorResponse()
                 .errorCode(ErrorResponse.ErrorCodeEnum.CLIENT_HAS_ACTIVE_ACCOUNTS)
                 .errorDescription(e.getMessage())
@@ -69,5 +74,4 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.CONFLICT)
                 .body(errorResponse);
     }
-
 }

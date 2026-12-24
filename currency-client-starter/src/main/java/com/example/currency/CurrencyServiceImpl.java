@@ -5,7 +5,7 @@ import com.example.currency.exception.CurrencyServiceException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import java.math.BigDecimal;
+import java.rmi.UnexpectedException;
 
 public class CurrencyServiceImpl implements CurrencyService {
 
@@ -20,7 +20,7 @@ public class CurrencyServiceImpl implements CurrencyService {
     }
 
     @Override
-    public BigDecimal getExchangeRate(String fromCurrency, String toCurrency) {
+    public ExchangeRateResponse getExchangeRate(String fromCurrency, String toCurrency) throws UnexpectedException {
         String requestUrl = EXCHANGE_RATE_URL.formatted(
                 currencyClientProperties.getBaseUrl(),
                 fromCurrency,
@@ -37,9 +37,11 @@ public class CurrencyServiceImpl implements CurrencyService {
                 throw new CurrencyServiceException("Exchange rate not found for currency: " + toCurrency);
             }
 
-            return response.getRates().get(toCurrency);
+            return response;
         } catch (RestClientException e) {
             throw new CurrencyServiceException("Failed to get exchange rate from external API", e);
+        } catch (Exception ex) {
+            throw new UnexpectedException("Unexpected error", ex);
         }
     }
 }

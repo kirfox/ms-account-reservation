@@ -3,8 +3,11 @@ package com.example.msaccountreservation.service;
 import com.example.msaccountreservation.entity.ClientEntity;
 import com.example.msaccountreservation.enums.ClientStatus;
 import com.example.msaccountreservation.exception.ClientAlreadyExistsException;
+import com.example.msaccountreservation.exception.ClientHasActiveAccountsException;
 import com.example.msaccountreservation.exception.ClientNotFoundException;
 import com.example.msaccountreservation.mapper.ClientMapper;
+import com.example.msaccountreservation.mapper.MapStructMapper;
+import com.example.msaccountreservation.repository.AccountRepository;
 import com.example.msaccountreservation.repository.ClientRepository;
 import lombok.RequiredArgsConstructor;
 import org.openapitools.model.*;
@@ -25,6 +28,8 @@ public class ClientServiceImpl implements ClientService {
 
     private final ClientMapper clientMapper;
     private final ClientRepository clientRepository;
+    private final AccountRepository accountRepository;
+    private final MapStructMapper mapStructMapper;
 
     @Override
     public ClientResponse createClient(CreateClientRequest request) {
@@ -42,7 +47,11 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public void deleteClient(UUID clientId) {
         ClientEntity clientEntity = clientRepository.getClientEntityById(clientId);
-        if (clientEntity == null) throw new ClientNotFoundException("Клиент не найден");
+
+        if (clientEntity == null)
+            throw new ClientNotFoundException("Клиент не найден");
+        if (accountRepository.existsByClientIdAndStatus_Name(clientId, "CREATED"))
+            throw new ClientHasActiveAccountsException("У клиента есть активные счета");
 
         clientEntity.setStatus(ClientStatus.DELETED);
         clientRepository.save(clientEntity);
@@ -116,24 +125,7 @@ public class ClientServiceImpl implements ClientService {
 
         clientEntity.setFullName(fullName);
 
-        if (request.getStatus() != null) {
-            clientEntity.setStatus(ClientStatus.valueOf(request.getStatus().name()));
-        }
-        if (request.getDocumentNumber() != null) {
-            clientEntity.setDocumentNumber(request.getDocumentNumber());
-        }
-        if (request.getDocumentSeries() != null) {
-            clientEntity.setDocumentSeries(request.getDocumentSeries());
-        }
-        if (request.getDocumentType() != null) {
-            clientEntity.setDocumentType(request.getDocumentType());
-        }
-        if (request.getClientType() != null) {
-            clientEntity.setClientType(request.getClientType());
-        }
-        if (request.getCitizenship() != null) {
-            clientEntity.setCitizenship(request.getCitizenship());
-        }
+        mapStructMapper.updateClient(request, clientEntity);
 
         clientRepository.save(clientEntity);
 
