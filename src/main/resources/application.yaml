@@ -9,9 +9,16 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
-server:
-  port: 8080
+app:
+  currency-client:
+    base-url: https://api.frankfurter.app
+    connect-timeout: 3s
+    read-timeout: 5s
 
+server:
+  servlet:
+    context-path: /api/v1
+  port: 8080
 management:
   server:
     port: 8081
