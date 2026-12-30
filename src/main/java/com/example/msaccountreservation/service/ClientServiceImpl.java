@@ -15,9 +15,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -44,12 +46,12 @@ public class ClientServiceImpl implements ClientService {
         return clientMapper.toClientResponse(savedClient);
     }
 
+    @Transactional
     @Override
     public void deleteClient(UUID clientId) {
-        ClientEntity clientEntity = clientRepository.getClientEntityById(clientId);
+        ClientEntity clientEntity = clientRepository.getClientEntityById(clientId)
+                .orElseThrow(() -> new ClientNotFoundException("Клиент не найден"));
 
-        if (clientEntity == null)
-            throw new ClientNotFoundException("Клиент не найден");
         if (accountRepository.existsByClientIdAndStatus_Name(clientId, "CREATED"))
             throw new ClientHasActiveAccountsException("У клиента есть активные счета");
 
@@ -59,14 +61,15 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ExistsClient200Response existsClient(UUID clientId) {
+        Optional<ClientEntity> clientOptional = clientRepository.getClientEntityById(clientId);
 
-        ClientEntity clientEntity = clientRepository.getClientEntityById(clientId);
-
-        if (clientEntity == null) {
+        if (clientOptional.isEmpty()) {
             return new ExistsClient200Response()
                     .exists(false)
                     .clientId(clientId);
         }
+
+        ClientEntity clientEntity = clientOptional.get();
 
         return new ExistsClient200Response()
                 .exists(true)
@@ -76,9 +79,8 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ClientDetailsResponse getClient(UUID clientId) {
-
-        ClientEntity clientEntity = clientRepository.getClientEntityById(clientId);
-        if (clientEntity == null) throw new ClientNotFoundException("Клиент не найден");
+        ClientEntity clientEntity = clientRepository.getClientEntityById(clientId)
+                .orElseThrow(() -> new ClientNotFoundException("Клиент не найден"));
 
         return clientMapper.toClientDetailsResponse(clientEntity);
     }
@@ -110,10 +112,8 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ClientResponse putClient(UUID clientId, PutClientRequest request) {
-
-        ClientEntity clientEntity = clientRepository.getClientEntityById(clientId);
-
-        if (clientEntity == null) throw new ClientNotFoundException("Клиент не найден");
+        ClientEntity clientEntity = clientRepository.getClientEntityById(clientId)
+                .orElseThrow(() -> new ClientNotFoundException("Клиент не найден"));
 
         String fullName = Stream.of(
                         request.getLastName(),

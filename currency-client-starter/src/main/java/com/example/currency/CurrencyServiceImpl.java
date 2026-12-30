@@ -5,8 +5,6 @@ import com.example.currency.exception.CurrencyServiceException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import java.rmi.UnexpectedException;
-
 public class CurrencyServiceImpl implements CurrencyService {
 
     private static final String EXCHANGE_RATE_URL = "%s/latest?from=%s&to=%s";
@@ -20,7 +18,7 @@ public class CurrencyServiceImpl implements CurrencyService {
     }
 
     @Override
-    public ExchangeRateResponse getExchangeRate(String fromCurrency, String toCurrency) throws UnexpectedException {
+    public ExchangeRateResponse getExchangeRate(String fromCurrency, String toCurrency) {
         String requestUrl = EXCHANGE_RATE_URL.formatted(
                 currencyClientProperties.getBaseUrl(),
                 fromCurrency,
@@ -41,7 +39,7 @@ public class CurrencyServiceImpl implements CurrencyService {
         } catch (RestClientException e) {
             throw new CurrencyServiceException("Failed to get exchange rate from external API", e);
         } catch (Exception ex) {
-            throw new UnexpectedException("Unexpected error", ex);
+            throw new CurrencyServiceException("Unexpected error", ex);
         }
     }
 }
