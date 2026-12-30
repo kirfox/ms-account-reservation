@@ -1,14 +1,17 @@
 package com.example.msaccountreservation.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.example.msaccountreservation.enums.ClientStatus;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.generator.EventType;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Getter
@@ -19,6 +22,7 @@ import java.util.UUID;
 public class ClientEntity {
 
     @Setter(AccessLevel.PRIVATE)
+    @Generated(event = EventType.INSERT)
     @Id
     @Column(name = "id")
     private UUID id;
@@ -43,4 +47,16 @@ public class ClientEntity {
 
     @Column(name = "mdm_code")
     private Long mdmCode;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private ClientStatus status;
+
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private OffsetDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private OffsetDateTime updatedAt;
 }

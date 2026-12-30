@@ -1,0 +1,334 @@
+openapi: 3.0.3
+info:
+  title: ms-account-reservation
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+tags:
+  - name: Clients
+    description: "Операции с клиентами"
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ErrorResponse:
+      type: object
+      required:
+        - errorCode
+        - errorDescription
+        - statusCode
+      properties:
+        errorCode:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - CLIENT_NOT_FOUND
+            - CLIENT_ALREADY_EXISTS
+            - CLIENT_HAS_ACTIVE_ACCOUNTS
+        errorDescription:
+          type: string
+        statusCode:
+          type: integer
+          format: int32
+    ClientResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        mdmId:
+          type: integer
+          format: int64
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        status:
+          type: string
+          enum:
+            - ACTIVE
+            - BLOCKED
+            - DELETED
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ClientDetailsResponse:
+      allOf:
+        - $ref: "#/components/schemas/ClientResponse"
+        - type: object
+          properties:
+            hasAccounts:
+              type: boolean
+    ClientPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClientResponse"
+        pageable:
+          type: object
+          properties:
+            pageNumber:
+              type: integer
+              format: int32
+            pageSize:
+              type: integer
+              format: int32
+            totalPages:
+              type: integer
+              format: int32
+            totalElements:
+              type: integer
+              format: int64
+paths:
+  /clients:
+    get:
+      tags: [ Clients ]
+      summary: "Получение клиентов"
+      operationId: "getClients"
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: lastName
+          in: query
+          schema:
+            type: string
+        - name: mdmId
+          in: query
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: "Клиенты успешно получены"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientPageResponse"
+        '400':
+          description: "Невалидные данные"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      tags: [ Clients ]
+      summary: "Создание клиента"
+      operationId: "createClient"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - mdmId
+                - firstName
+                - lastName
+              properties:
+                mdmId:
+                  type: integer
+                  format: int64
+                firstName:
+                  type: string
+                  minLength: 1
+                lastName:
+                  type: string
+                  minLength: 1
+                middleName:
+                  type: string
+                citizenship:
+                  type: string
+                clientType:
+                  type: string
+                documentNumber:
+                  type: string
+                documentSeries:
+                  type: string
+                documentType:
+                  type: string
+
+      responses:
+        '201':
+          description: "Клиент успешно создан"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientResponse"
+        '400':
+          description: "Невалидные данные"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '409':
+          description: "Клиент с таким mdmId уже существует"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /clients/{clientId}:
+    get:
+      tags: [ Clients ]
+      summary: "Получение клиента"
+      operationId: "getClient"
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Клиент успешно получен"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientDetailsResponse"
+        '404':
+          description: "Клиент не найден"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      tags: [ Clients ]
+      summary: "Обновление клиента"
+      operationId: "putClient"
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                middleName:
+                  type: string
+                citizenship:
+                  type: string
+                clientType:
+                  type: string
+                documentNumber:
+                  type: string
+                documentSeries:
+                  type: string
+                documentType:
+                  type: string
+                status:
+                  type: string
+                  enum:
+                    - ACTIVE
+                    - BLOCKED
+                    - DELETED
+      responses:
+        '200':
+          description: "Клиент успешно обновлен"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientResponse"
+        '404':
+          description: "Клиент не найден"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '400':
+          description: "Невалидные данные"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags: [ Clients ]
+      summary: "Удаление клиента"
+      operationId: "deleteClient"
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: "Клиент успешно удален"
+        '404':
+          description: "Клиент не найден"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '409':
+          description: "У клиента есть активные счета"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /clients/{clientId}/exists:
+    get:
+      tags: [ Clients ]
+      summary: "Проверка существования клиент"
+      operationId: "existsClient"
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Клиент существует"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exists:
+                    type: boolean
+                  clientId:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+                    enum:
+                      - ACTIVE
+                      - BLOCKED
+                      - DELETED
+        '404':
+          description: "Клиент не найден"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"

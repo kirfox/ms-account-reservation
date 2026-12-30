@@ -8,4 +8,6 @@ import java.util.UUID;
 
 @Repository
 public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
+
+    boolean existsByClientIdAndStatus_Name(UUID clientId, String name);
 }
