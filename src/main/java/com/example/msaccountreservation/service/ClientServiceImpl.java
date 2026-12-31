@@ -52,8 +52,12 @@ public class ClientServiceImpl implements ClientService {
         ClientEntity clientEntity = clientRepository.getClientEntityById(clientId)
                 .orElseThrow(() -> new ClientNotFoundException("Клиент не найден"));
 
-        if (accountRepository.existsByClientIdAndStatus_Name(clientId, "CREATED"))
+        if (accountRepository.existsByClientIdAndStatus_NameIn(
+                clientId,
+                List.of("NEW", "IN_CREATION", "CREATED")))
+        {
             throw new ClientHasActiveAccountsException("У клиента есть активные счета");
+        }
 
         clientEntity.setStatus(ClientStatus.DELETED);
         clientRepository.save(clientEntity);
