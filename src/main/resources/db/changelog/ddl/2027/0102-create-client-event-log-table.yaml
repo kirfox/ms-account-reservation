@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-client-event-log-table
+      author: developer
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE client_event_log (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                client_id UUID NOT NULL,
+                event_id UUID NOT NULL,
+                event_type VARCHAR(30) NOT NULL,
+                processed_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT uk_client_event_log_event
+                    UNIQUE (client_id, event_id)
+              )
