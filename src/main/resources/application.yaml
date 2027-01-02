@@ -34,3 +34,6 @@ management:
   endpoint:
     shutdown:
       access: none
+
+cache:
+  enabled: ${CACHE_ENABLED:true}

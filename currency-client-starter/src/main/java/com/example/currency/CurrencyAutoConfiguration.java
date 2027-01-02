@@ -1,6 +1,7 @@
 package com.example.currency;
 
 import com.example.currency.config.RedisCacheConfig;
+import com.example.currency.metrics.CurrencyMetricsExporter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -17,7 +18,14 @@ import org.springframework.web.client.RestTemplate;
 public class CurrencyAutoConfiguration {
 
     @Bean
-    CurrencyService currencyService(RestTemplate restTemplate, CurrencyClientProperties properties, MeterRegistry meterRegistry) {
-        return new CurrencyServiceImpl(restTemplate, properties, meterRegistry);
+    CurrencyService currencyService(RestTemplate restTemplate,
+                                    CurrencyClientProperties properties,
+                                    CurrencyMetricsExporter currencyMetricsExporter) {
+        return new CurrencyServiceImpl(restTemplate, properties, currencyMetricsExporter);
+    }
+
+    @Bean
+    CurrencyMetricsExporter currencyMetricsExporter(MeterRegistry meterRegistry) {
+        return new CurrencyMetricsExporter(meterRegistry);
     }
 }

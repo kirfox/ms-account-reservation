@@ -3,6 +3,7 @@ package com.example.currency.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +16,12 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 
 import java.time.Duration;
 
+@ConditionalOnProperty(
+        prefix = "cache",
+        name = "enabled",
+        havingValue = "true",
+        matchIfMissing = true
+)
 @Configuration
 @EnableCaching
 public class RedisCacheConfig {

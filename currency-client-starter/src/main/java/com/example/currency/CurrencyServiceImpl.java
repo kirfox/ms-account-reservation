@@ -2,26 +2,20 @@ package com.example.currency;
 
 import com.example.currency.dto.ExchangeRateResponse;
 import com.example.currency.exception.CurrencyServiceException;
-import io.micrometer.core.instrument.MeterRegistry;
+import com.example.currency.metrics.CurrencyMetricsExporter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+@RequiredArgsConstructor
 public class CurrencyServiceImpl implements CurrencyService {
 
     private static final String EXCHANGE_RATE_URL = "%s/latest?from=%s&to=%s";
 
     private final RestTemplate restTemplate;
     private final CurrencyClientProperties currencyClientProperties;
-    private final MeterRegistry meterRegistry;
-
-    public CurrencyServiceImpl(RestTemplate restTemplate,
-                               CurrencyClientProperties currencyClientProperties,
-                               MeterRegistry meterRegistry) {
-        this.restTemplate = restTemplate;
-        this.currencyClientProperties = currencyClientProperties;
-        this.meterRegistry = meterRegistry;
-    }
+    private final CurrencyMetricsExporter currencyMetricsExporter;
 
     @Override
     @Cacheable(
@@ -36,7 +30,7 @@ public class CurrencyServiceImpl implements CurrencyService {
         );
 
         try {
-            meterRegistry.counter("currency.exchange.rate.requests").increment();
+            currencyMetricsExporter.incrementExchangeRateRequests();
             ExchangeRateResponse response = restTemplate.getForObject(
                     requestUrl,
                     ExchangeRateResponse.class);
