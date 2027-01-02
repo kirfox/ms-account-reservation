@@ -16,6 +16,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -220,8 +221,10 @@ class ClientIntegrationTest {
                 .andExpect(jsonPath("$.lastName").value("Petrov"))
                 .andExpect(jsonPath("$.mdmId").value(12345));
 
-        ClientEntity updatedClient = clientRepository
+        Optional<ClientEntity> clientOptional = clientRepository
                 .getClientEntityById(savedClient.getId());
+
+        ClientEntity updatedClient = clientOptional.get();
 
         assertEquals("Petrov Petr Petrovich", updatedClient.getFullName());
         assertEquals("BY", updatedClient.getCitizenship());
@@ -240,8 +243,10 @@ class ClientIntegrationTest {
         mockMvc.perform(delete("/clients/" + savedClient.getId()))
                 .andExpect(status().isNoContent());
 
-        ClientEntity deletedClient =
+        Optional<ClientEntity> optionalClient =
                 clientRepository.getClientEntityById(savedClient.getId());
+
+        ClientEntity deletedClient = optionalClient.get();
 
         assertEquals(ClientStatus.DELETED, deletedClient.getStatus());
         assertEquals(1, clientRepository.count());

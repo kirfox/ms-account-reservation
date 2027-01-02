@@ -1,5 +1,7 @@
 package com.example.msaccountreservation.controller;
 
+import com.example.msaccountreservation.dto.ClientSummaryResponse;
+import com.example.msaccountreservation.service.ClientReportService;
 import com.example.msaccountreservation.service.ClientService;
 import lombok.RequiredArgsConstructor;
 import org.openapitools.model.*;
@@ -8,12 +10,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 @RequiredArgsConstructor
 public class ClientController {
 
     private final ClientService clientService;
+    private final ClientReportService clientReportService;
 
     @PostMapping("/clients")
     public ResponseEntity<ClientResponse> createClient(@RequestBody CreateClientRequest createClientRequest) {
@@ -21,6 +25,7 @@ public class ClientController {
                 .status(HttpStatus.CREATED)
                 .body(clientService.createClient(createClientRequest));
     }
+
 
     @DeleteMapping("/clients/{clientId}")
     public ResponseEntity<Void> deleteClient(@PathVariable UUID clientId) {
@@ -53,5 +58,11 @@ public class ClientController {
                                                     @RequestBody PutClientRequest putClientRequest) {
         return ResponseEntity.ok()
                 .body(clientService.putClient(clientId, putClientRequest));
+    }
+
+    @GetMapping("/clients/{clientId}/summary")
+    public ResponseEntity<CompletableFuture<ClientSummaryResponse>> getSummary(@PathVariable UUID clientId) {
+        return ResponseEntity.ok()
+                .body(clientReportService.getClientSummary(clientId));
     }
 }

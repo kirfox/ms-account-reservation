@@ -21,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -101,7 +102,7 @@ public class ClientServiceImplTest {
                 .firstName("Ivan")
                 .lastName("Ivanov");
 
-        when(clientRepository.getClientEntityById(uuid)).thenReturn(clientEntity);
+        when(clientRepository.getClientEntityById(uuid)).thenReturn(Optional.of(clientEntity));
         when(clientMapper.toClientDetailsResponse(clientEntity))
                 .thenReturn(expectedResponse);
 
@@ -132,8 +133,8 @@ public class ClientServiceImplTest {
         ClientEntity clientEntity = new ClientEntity();
         clientEntity.setStatus(ClientStatus.ACTIVE);
 
-        when(clientRepository.getClientEntityById(uuid)).thenReturn(clientEntity);
-        when(accountRepository.existsByClientIdAndStatus_Name(uuid, "CREATED"))
+        when(clientRepository.getClientEntityById(uuid)).thenReturn(Optional.of(clientEntity));
+        when(accountRepository.existsByClientIdAndStatus_NameIn(uuid, List.of("NEW", "IN_CREATION", "CREATED")))
                 .thenReturn(false);
 
         clientService.deleteClient(uuid);
@@ -165,7 +166,7 @@ public class ClientServiceImplTest {
         idField.setAccessible(true);
         idField.set(clientEntity, uuid);
 
-        when(clientRepository.getClientEntityById(uuid)).thenReturn(clientEntity);
+        when(clientRepository.getClientEntityById(uuid)).thenReturn(Optional.of(clientEntity));
 
         ExistsClient200Response response = clientService.existsClient(uuid);
 
@@ -278,7 +279,7 @@ public class ClientServiceImplTest {
         idField.setAccessible(true);
         idField.set(clientEntity, uuid);
 
-        when(clientRepository.getClientEntityById(uuid)).thenReturn(clientEntity);
+        when(clientRepository.getClientEntityById(uuid)).thenReturn(Optional.of(clientEntity));
 
         when(clientRepository.save(any(ClientEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -342,7 +343,7 @@ public class ClientServiceImplTest {
         idField.setAccessible(true);
         idField.set(clientEntity, uuid);
 
-        when(clientRepository.getClientEntityById(uuid)).thenReturn(clientEntity);
+        when(clientRepository.getClientEntityById(uuid)).thenReturn(Optional.of(clientEntity));
 
         when(clientRepository.save(any(ClientEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));

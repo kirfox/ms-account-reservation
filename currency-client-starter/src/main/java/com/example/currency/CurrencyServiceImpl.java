@@ -2,22 +2,26 @@ package com.example.currency;
 
 import com.example.currency.dto.ExchangeRateResponse;
 import com.example.currency.exception.CurrencyServiceException;
+import com.example.currency.metrics.CurrencyMetricsExporter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+@RequiredArgsConstructor
 public class CurrencyServiceImpl implements CurrencyService {
 
     private static final String EXCHANGE_RATE_URL = "%s/latest?from=%s&to=%s";
 
     private final RestTemplate restTemplate;
     private final CurrencyClientProperties currencyClientProperties;
-
-    public CurrencyServiceImpl(RestTemplate restTemplate, CurrencyClientProperties currencyClientProperties) {
-        this.restTemplate = restTemplate;
-        this.currencyClientProperties = currencyClientProperties;
-    }
+    private final CurrencyMetricsExporter currencyMetricsExporter;
 
     @Override
+    @Cacheable(
+            value = "exchangeRates",
+            key = "#fromCurrency + '_' + #toCurrency"
+    )
     public ExchangeRateResponse getExchangeRate(String fromCurrency, String toCurrency) {
         String requestUrl = EXCHANGE_RATE_URL.formatted(
                 currencyClientProperties.getBaseUrl(),
@@ -26,6 +30,7 @@ public class CurrencyServiceImpl implements CurrencyService {
         );
 
         try {
+            currencyMetricsExporter.incrementExchangeRateRequests();
             ExchangeRateResponse response = restTemplate.getForObject(
                     requestUrl,
                     ExchangeRateResponse.class);
