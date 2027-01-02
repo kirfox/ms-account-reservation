@@ -8,12 +8,38 @@ spring:
     driver-class-name: ${DATABASE_DRIVER:org.postgresql.Driver}
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+
+    consumer:
+      group-id: client-events-group
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.example.msaccountreservation.dto
+        spring.json.value.default.type: com.example.msaccountreservation.dto.ClientChangedEvent
+        spring.json.use.type.headers: false
+
+    listener:
+      ack-mode: manual
 
 app:
   currency-client:
     base-url: https://api.frankfurter.app
     connect-timeout: 3s
     read-timeout: 5s
+  kafka:
+    client-events-topic: client-events
 
 server:
   servlet:

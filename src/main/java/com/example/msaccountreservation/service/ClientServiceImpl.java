@@ -1,6 +1,8 @@
 package com.example.msaccountreservation.service;
 
+import com.example.msaccountreservation.dto.ClientChangedEvent;
 import com.example.msaccountreservation.entity.ClientEntity;
+import com.example.msaccountreservation.enums.ClientEventType;
 import com.example.msaccountreservation.enums.ClientStatus;
 import com.example.msaccountreservation.exception.ClientAlreadyExistsException;
 import com.example.msaccountreservation.exception.ClientHasActiveAccountsException;
@@ -17,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,6 +35,19 @@ public class ClientServiceImpl implements ClientService {
     private final ClientRepository clientRepository;
     private final AccountRepository accountRepository;
     private final MapStructMapper mapStructMapper;
+    private final ClientEventProducer clientEventProducer;
+
+    private ClientChangedEvent createEvent(UUID clientId, ClientEventType eventType) {
+
+        ClientChangedEvent event = new ClientChangedEvent();
+
+        event.setClientId(clientId);
+        event.setEventId(UUID.randomUUID());
+        event.setEventType(eventType);
+        event.setTimestamp(Instant.now());
+
+        return event;
+    }
 
     @Override
     public ClientResponse createClient(CreateClientRequest request) {
@@ -42,6 +58,8 @@ public class ClientServiceImpl implements ClientService {
 
         ClientEntity clientEntity = clientMapper.toEntity(request);
         ClientEntity savedClient = clientRepository.save(clientEntity);
+
+        clientEventProducer.send(createEvent(savedClient.getId(), ClientEventType.CREATED));
 
         return clientMapper.toClientResponse(savedClient);
     }
@@ -57,6 +75,8 @@ public class ClientServiceImpl implements ClientService {
 
         clientEntity.setStatus(ClientStatus.DELETED);
         clientRepository.save(clientEntity);
+
+        clientEventProducer.send(createEvent(clientEntity.getId(), ClientEventType.DELETED));
     }
 
     @Override
@@ -127,8 +147,10 @@ public class ClientServiceImpl implements ClientService {
 
         mapStructMapper.updateClient(request, clientEntity);
 
-        clientRepository.save(clientEntity);
+        ClientEntity savedClient = clientRepository.save(clientEntity);
 
-        return clientMapper.toClientResponse(clientEntity);
+        clientEventProducer.send(createEvent(savedClient.getId(), ClientEventType.UPDATED));
+
+        return clientMapper.toClientResponse(savedClient);
     }
 }

@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-processed-events-table
+      author: developer
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE processed_events (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                client_id UUID NOT NULL,
+                event_id UUID NOT NULL,
+                processed_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT uk_processed_events_client_event
+                  UNIQUE (client_id, event_id)
+              );
